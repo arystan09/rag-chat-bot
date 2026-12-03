@@ -1,0 +1,13 @@
+# Credentials and local overrides
+.env
+.env.*
+!.env.example
+!env.example
+
+# Runtime documents, indexes and Python caches
+/storage/
+/uploads/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/

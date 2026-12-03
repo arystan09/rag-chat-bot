@@ -5,7 +5,7 @@ services:
     container_name: rag_app
     restart: always
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file:
       - .env
     environment:
@@ -22,16 +22,16 @@ services:
       - AI__LLM_MODEL=${LLM_MODEL:-gpt-3.5-turbo}
       - AI__MAX_TOKENS=${MAX_TOKENS:-2000}
       - AI__SEARCH_TOP_K=${SEARCH_TOP_K:-10}
-      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
-      - TELEGRAM__ADMIN_TELEGRAM_IDS=${TELEGRAM__ADMIN_TELEGRAM_IDS:-}
-      - TELEGRAM__CLIENT_IDS=${TELEGRAM_CLIENT_IDS:-}
+      - TELEGRAM__BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM__ADMIN_TELEGRAM_IDS=${TELEGRAM__ADMIN_TELEGRAM_IDS:-[]}
+      - TELEGRAM__ALLOWED_USER_IDS=${TELEGRAM__ALLOWED_USER_IDS:-[]}
       - STORAGE__UPLOAD_DIR=storage
       - STORAGE__MAX_FILE_SIZE=262144000
       - APP_BASE_URL=${APP_BASE_URL:-http://localhost:8000}
       - DEBUG=${DEBUG:-false}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
     volumes:
-      - ./storage:/app/storage
+      - "${RAG_STORAGE_SOURCE:-rag_storage}:/app/storage"
     depends_on:
       postgres:
         condition: service_healthy
@@ -103,6 +103,8 @@ services:
       - rag_network
 
 volumes:
+  rag_storage:
+    driver: local
   pgdata:
     driver: local
   esdata:
