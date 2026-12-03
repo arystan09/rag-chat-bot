@@ -1,5 +1,6 @@
 """Main FastAPI application entrypoint."""
 import asyncio
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -39,14 +40,16 @@ def create_app() -> FastAPI:
     app.include_router(chat.router, tags=["chat"])
     
     # Mount static files for public access
-    app.mount("/files", StaticFiles(directory=settings.storage.upload_dir), name="files")
+    storage_dir = Path(settings.storage.upload_dir)
+    storage_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/files", StaticFiles(directory=storage_dir), name="files")
     
     @app.on_event("startup")
     async def startup_event():
         """Application startup event."""
         logger.info(f"Starting {settings.app_name}")
         logger.info(f"Debug mode: {settings.debug}")
-        logger.info(f"Database URL: {settings.database.url}")
+        logger.info(f"Database host: {settings.database.host}:{settings.database.port}")
         logger.info(f"Elasticsearch URL: {settings.elasticsearch.url}")
         
         # Check database connection
