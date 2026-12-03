@@ -46,7 +46,7 @@ def create_app() -> FastAPI:
         """Application startup event."""
         logger.info(f"Starting {settings.app_name}")
         logger.info(f"Debug mode: {settings.debug}")
-        logger.info(f"Database URL: {settings.database.url}")
+        logger.info(f"Database host: {settings.database.host}:{settings.database.port}")
         logger.info(f"Elasticsearch URL: {settings.elasticsearch.url}")
         
         # Check database connection
