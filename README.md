@@ -1,61 +1,20 @@
-# RAG Telegram Bot
+# RAG Chat Bot
 
-Production-ready RAG system with FastAPI, PostgreSQL, Elasticsearch, and Telegram Bot.
+A FastAPI prototype for asking questions about documents. It combines keyword and vector search in Elasticsearch and returns answers with source links. PostgreSQL stores document metadata, and a Telegram bot provides another way to query the collection.
 
-## Quick Start
+## Run locally
 
-1. **Clone and setup:**
-   ```bash
-   git clone <repository-url>
-   cd RAG-with-Langchain-and-FastAPI
-   cp env.example .env
-   ```
+Requires Docker Compose and an OpenAI API key for embeddings and answer generation.
 
-2. **Configure environment variables in `.env`:**
-   ```bash
-   # Application
-   APP_BASE_URL=http://localhost:8000
-   
-   # OpenAI
-   AI__OPENAI_API_KEY=your_openai_api_key_here
-   
-   # Telegram Bot
-   TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
-   TELEGRAM__ADMIN_TELEGRAM_IDS=123456789,987654321
-   ```
-
-3. **Deploy with Docker:**
-   ```bash
-   docker-compose up -d --build
-   ```
-
-4. **Verify deployment:**
-   - API Health: `http://localhost:8000/health`
-   - Telegram Bot: Send `/start` to your bot
-
-## API Endpoints
-
-- `POST /api/v1/chat/query` - Chat with RAG system
-- `GET /api/v1/docs/{doc_id}/download` - Download document
-- `GET /health` - Health check
-
-## Telegram Bot Commands
-
-- `/start` - Welcome message
-- `/upload` - Upload document (admin only)
-- `/list` - List documents (admin only)
-- `/delete <doc_id>` - Delete document (admin only)
-- `/ask <question>` - Ask specific question
-
-## Production Deployment
-
-For external access, update `APP_BASE_URL` in `.env`:
-```bash
-APP_BASE_URL=http://your-server-ip:8000
+```sh
+git clone https://github.com/arystan09/rag-chat-bot.git
+cd rag-chat-bot
+cp env.example .env
+# Set OPENAI_API_KEY and an available LLM_MODEL in .env.
+docker compose up -d --build
+curl -fsS http://localhost:8000/health
 ```
 
-Then restart:
-```bash
-docker-compose down
-docker-compose up -d --build
-```
+Open [Swagger UI](http://localhost:8000/docs) to try the upload and query endpoints. For Telegram, configure `TELEGRAM_BOT_TOKEN` and replace the example admin IDs in `.env` with your own before starting the bot.
+
+This Compose setup is for local development. Run it on a trusted network and use sample documents; model requests can include retrieved document text. The health endpoint checks that the API is up, not that retrieval or generation works end to end.
