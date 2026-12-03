@@ -1,0 +1,350 @@
+{
+  "corpus": [
+    {
+      "id": "bike-repair",
+      "text": "Bicycle workshop: puncture repairs and inner-tube replacements are walk-in on Thursdays. Bring the wheel or whole bike."
+    },
+    {
+      "id": "bike-rent",
+      "text": "Bicycle hire kiosk: reserve a city bike for up to four hours. Return it before the park closes and keep the lock."
+    },
+    {
+      "id": "bike-storage",
+      "text": "Campus bicycle cage: covered overnight parking requires a student card and a registered frame number."
+    },
+    {
+      "id": "plant-water",
+      "text": "Greenhouse irrigation: water the basil when the top two centimetres of soil are dry. Use the blue watering can."
+    },
+    {
+      "id": "plant-light",
+      "text": "Greenhouse lighting: seedlings need twelve hours under the grow lamp. Keep trays twenty centimetres from the lamp."
+    },
+    {
+      "id": "plant-seeds",
+      "text": "Seed library: signed-out vegetable seed packets are free. Bring an envelope and return saved seeds after harvest."
+    },
+    {
+      "id": "print-paper",
+      "text": "Library printers: black and white A4 printing costs five credits per page. Reload credits at the service desk."
+    },
+    {
+      "id": "print-model",
+      "text": "Fabrication lab 3D printers: submit an STL file before booking. PLA plastic is included; larger prints need approval."
+    },
+    {
+      "id": "print-poster",
+      "text": "Poster desk: conference posters use A1 paper. Send a PDF with three millimetres of bleed by the previous afternoon."
+    },
+    {
+      "id": "ceramic-fire",
+      "text": "Pottery studio: bisque firing accepts unglazed air-dried clay pieces. Place work on the firing shelf with a name tag."
+    },
+    {
+      "id": "ceramic-glaze",
+      "text": "Pottery studio: use only the studio's lead-free glazes and wipe glaze off the foot of the pot before firing."
+    },
+    {
+      "id": "ceramic-class",
+      "text": "Pottery class: the beginner wheel-throwing session takes place on Saturday morning. Aprons are supplied."
+    },
+    {
+      "id": "music-locker",
+      "text": "Music centre practice lockers: reserve a locker for a violin or clarinet. Keys are collected at reception."
+    },
+    {
+      "id": "music-room",
+      "text": "Music centre rehearsal rooms: book a soundproof room for band practice. One room contains a digital piano."
+    },
+    {
+      "id": "music-loan",
+      "text": "Music centre instrument loans: borrow a guitar for seven days with a student card. Return the guitar in its case."
+    },
+    {
+      "id": "weather-alert",
+      "text": "Weather station: sign up for a text alert when the outdoor temperature drops below freezing overnight."
+    },
+    {
+      "id": "weather-data",
+      "text": "Weather station archive: hourly wind direction and rainfall measurements are available in a downloadable CSV."
+    },
+    {
+      "id": "weather-access",
+      "text": "Weather station access: roof visits are restricted to guided groups and cancelled during thunderstorms."
+    }
+  ],
+  "queries": [
+    {
+      "id": "q01",
+      "text": "Where can I get a flat tyre fixed?",
+      "relevant": [
+        "bike-repair"
+      ]
+    },
+    {
+      "id": "q02",
+      "text": "When does the workshop accept punctures without a booking?",
+      "relevant": [
+        "bike-repair"
+      ]
+    },
+    {
+      "id": "q03",
+      "text": "Can I bring in just the wheel to replace its tube?",
+      "relevant": [
+        "bike-repair"
+      ]
+    },
+    {
+      "id": "q04",
+      "text": "How long can I hire a bike near the park?",
+      "relevant": [
+        "bike-rent"
+      ]
+    },
+    {
+      "id": "q05",
+      "text": "Must I keep the lock until I return the rented bicycle?",
+      "relevant": [
+        "bike-rent"
+      ]
+    },
+    {
+      "id": "q06",
+      "text": "How can I leave my cycle somewhere sheltered all night?",
+      "relevant": [
+        "bike-storage"
+      ]
+    },
+    {
+      "id": "q07",
+      "text": "Is a frame identifier needed for the bicycle parking cage?",
+      "relevant": [
+        "bike-storage"
+      ]
+    },
+    {
+      "id": "q08",
+      "text": "Can I rent a bike for the afternoon and park mine overnight?",
+      "relevant": [
+        "bike-rent",
+        "bike-storage"
+      ]
+    },
+    {
+      "id": "q09",
+      "text": "Which can should I use to water basil?",
+      "relevant": [
+        "plant-water"
+      ]
+    },
+    {
+      "id": "q10",
+      "text": "How dry should the soil be before irrigating the herb pots?",
+      "relevant": [
+        "plant-water"
+      ]
+    },
+    {
+      "id": "q11",
+      "text": "How long do the seedlings stay beneath the grow light?",
+      "relevant": [
+        "plant-light"
+      ]
+    },
+    {
+      "id": "q12",
+      "text": "What space should I leave between the lamp and seedling trays?",
+      "relevant": [
+        "plant-light"
+      ]
+    },
+    {
+      "id": "q13",
+      "text": "Does it cost anything to borrow seeds for my vegetables?",
+      "relevant": [
+        "plant-seeds"
+      ]
+    },
+    {
+      "id": "q14",
+      "text": "Can the seed exchange give me a packet if I bring an envelope?",
+      "relevant": [
+        "plant-seeds"
+      ]
+    },
+    {
+      "id": "q15",
+      "text": "What are the rules for basil watering and seedling lighting?",
+      "relevant": [
+        "plant-water",
+        "plant-light"
+      ]
+    },
+    {
+      "id": "q16",
+      "text": "How much does one monochrome A4 sheet cost?",
+      "relevant": [
+        "print-paper"
+      ]
+    },
+    {
+      "id": "q17",
+      "text": "Where can I top up my ordinary library printing balance?",
+      "relevant": [
+        "print-paper"
+      ]
+    },
+    {
+      "id": "q18",
+      "text": "Do I need a model file before reserving the 3D printer?",
+      "relevant": [
+        "print-model"
+      ]
+    },
+    {
+      "id": "q19",
+      "text": "Which plastic comes with a fabrication booking?",
+      "relevant": [
+        "print-model"
+      ]
+    },
+    {
+      "id": "q20",
+      "text": "How early should I send a conference poster PDF?",
+      "relevant": [
+        "print-poster"
+      ]
+    },
+    {
+      "id": "q21",
+      "text": "What bleed goes on an A1 poster?",
+      "relevant": [
+        "print-poster"
+      ]
+    },
+    {
+      "id": "q22",
+      "text": "Compare the file formats for a 3D print and a conference poster.",
+      "relevant": [
+        "print-model",
+        "print-poster"
+      ]
+    },
+    {
+      "id": "q23",
+      "text": "Can bare dried pottery go in the first kiln firing?",
+      "relevant": [
+        "ceramic-fire"
+      ]
+    },
+    {
+      "id": "q24",
+      "text": "Where do I leave a tagged clay piece for bisque?",
+      "relevant": [
+        "ceramic-fire"
+      ]
+    },
+    {
+      "id": "q25",
+      "text": "Should I remove the coating from underneath a glazed pot?",
+      "relevant": [
+        "ceramic-glaze"
+      ]
+    },
+    {
+      "id": "q26",
+      "text": "Is it OK to use my own glaze in the studio?",
+      "relevant": [
+        "ceramic-glaze"
+      ]
+    },
+    {
+      "id": "q27",
+      "text": "Do I need to bring an apron to the Saturday wheel lesson?",
+      "relevant": [
+        "ceramic-class"
+      ]
+    },
+    {
+      "id": "q28",
+      "text": "Where can a beginner learn to throw a pot on a wheel?",
+      "relevant": [
+        "ceramic-class"
+      ]
+    },
+    {
+      "id": "q29",
+      "text": "What do I do before firing bare clay and before firing a glazed pot?",
+      "relevant": [
+        "ceramic-fire",
+        "ceramic-glaze"
+      ]
+    },
+    {
+      "id": "q30",
+      "text": "Where do I pick up the key for violin storage?",
+      "relevant": [
+        "music-locker"
+      ]
+    },
+    {
+      "id": "q31",
+      "text": "Which booking gives my band a soundproof practice space?",
+      "relevant": [
+        "music-room"
+      ]
+    },
+    {
+      "id": "q32",
+      "text": "Is there a rehearsal space with a piano already in it?",
+      "relevant": [
+        "music-room"
+      ]
+    },
+    {
+      "id": "q33",
+      "text": "How many days may I take a borrowed guitar home?",
+      "relevant": [
+        "music-loan"
+      ]
+    },
+    {
+      "id": "q34",
+      "text": "Can a student reserve a clarinet locker and take out a guitar?",
+      "relevant": [
+        "music-locker",
+        "music-loan"
+      ]
+    },
+    {
+      "id": "q35",
+      "text": "Can the weather station warn me if there is frost overnight?",
+      "relevant": [
+        "weather-alert"
+      ]
+    },
+    {
+      "id": "q36",
+      "text": "Where can I download historical hourly precipitation?",
+      "relevant": [
+        "weather-data"
+      ]
+    },
+    {
+      "id": "q37",
+      "text": "Will a thunderstorm cancel a guided trip to the roof?",
+      "relevant": [
+        "weather-access"
+      ]
+    },
+    {
+      "id": "q38",
+      "text": "Can I subscribe to freeze warnings and export rainfall records?",
+      "relevant": [
+        "weather-alert",
+        "weather-data"
+      ]
+    }
+  ]
+}
