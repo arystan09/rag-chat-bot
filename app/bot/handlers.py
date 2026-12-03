@@ -575,7 +575,7 @@ async def ask_command(message: Message):
             url = c.get('url') or c.get('public_url')
             if not url or str(url).startswith('doc_id:'):
                 cite_line = f"📄 {fn} — (url отсутствует)"
-        else:
+            else:
                 cite_line = f"📄 {fn} — {url}"
             cite_block = "\n\n📚 Источники:\n" + cite_line
             merged = text + cite_block
@@ -938,7 +938,7 @@ async def text_message(message: Message):
             url = c.get('url') or c.get('public_url')
             if not url or str(url).startswith('doc_id:'):
                 cite_line = f"📄 {fn} — (url отсутствует)"
-                else:
+            else:
                 cite_line = f"📄 {fn} — {url}"
             cite_block = "\n\n📚 Источники:\n" + cite_line
             merged = text + cite_block
