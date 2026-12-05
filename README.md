@@ -2,6 +2,17 @@
 
 A FastAPI prototype for asking questions about documents. It combines keyword and vector search in Elasticsearch and returns answers with source links. PostgreSQL stores document metadata, and a Telegram bot provides another way to query the collection.
 
+## Demo without API keys
+
+With Python 3.11 in a virtual environment:
+
+```sh
+python -m pip install -r requirements.txt
+python -m scripts.keyless_demo
+```
+
+The demo uploads two sample documents, asks when the bicycle workshop fixes punctures, and checks that the citation downloads the original file. It also checks that an unrelated question returns no sources. The real FastAPI routes run in-process with local test doubles for indexing, search, persistence, and answer generation. It does not test Elasticsearch, PostgreSQL, OpenAI, or Telegram. GitHub Actions runs the demo and the smoke tests on pushes and pull requests.
+
 ## Run locally
 
 Requires Docker Compose and an OpenAI API key for embeddings and answer generation.
