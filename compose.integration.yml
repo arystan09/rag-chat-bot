@@ -1,0 +1,29 @@
+name: rag-integration
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: rag_integration
+      POSTGRES_USER: rag_integration
+      POSTGRES_PASSWORD: rag_integration
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "rag_integration", "-d", "rag_integration"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      node.store.allow_mmap: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:59200:9200"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=2s"]
+      interval: 5s
+      timeout: 4s
+      retries: 30

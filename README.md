@@ -13,6 +13,18 @@ python -m scripts.keyless_demo
 
 The demo uploads two sample documents, asks when the bicycle workshop fixes punctures, and checks that the citation downloads the original file. It also checks that an unrelated question returns no sources. The real FastAPI routes run in-process with local test doubles for indexing, search, persistence, and answer generation. It does not test Elasticsearch, PostgreSQL, OpenAI, or Telegram. GitHub Actions runs the demo and the smoke tests on pushes and pull requests.
 
+## Integration test
+
+With the same Python environment and Docker Compose:
+
+```sh
+docker compose -f compose.integration.yml up -d --wait
+python -m scripts.integration_demo
+docker compose -f compose.integration.yml down -v
+```
+
+The test uses fresh PostgreSQL 17 and Elasticsearch 8 services on loopback. It runs the migrations and checks upload, persisted ownership and chunks, hybrid retrieval, citation and byte-for-byte download. It also checks the empty index. Only the embedding and answer adapters are replaced; this is not a model-quality benchmark.
+
 ## Run locally
 
 Requires Docker Compose and an OpenAI API key for embeddings and answer generation.
