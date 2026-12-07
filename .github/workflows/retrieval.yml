@@ -1,0 +1,51 @@
+name: Retrieval benchmark
+
+on:
+  push:
+    paths:
+      - ".github/workflows/retrieval.yml"
+      - "app/core/settings.py"
+      - "app/vector/elasticsearch/**"
+      - "scripts/retrieval*"
+      - "compose.integration.yml"
+  pull_request:
+    paths:
+      - ".github/workflows/retrieval.yml"
+      - "app/core/settings.py"
+      - "app/vector/elasticsearch/**"
+      - "scripts/retrieval*"
+      - "compose.integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/retrieval_requirements.txt
+      - run: python -m pip install -r scripts/retrieval_requirements.txt
+      - run: sh scripts/retrieval_model.sh /tmp/rag-retrieval-model
+      - run: docker compose -f compose.integration.yml up -d --wait --wait-timeout 180 elasticsearch
+      - name: Run twice on fresh indices
+        run: |
+          python -m scripts.retrieval_benchmark --model-dir /tmp/rag-retrieval-model --output /tmp/retrieval-report.json
+          python -m scripts.retrieval_benchmark --model-dir /tmp/rag-retrieval-model --output /tmp/retrieval-repeat.json
+          cmp /tmp/retrieval-report.json /tmp/retrieval-repeat.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-report
+          path: /tmp/retrieval-report.json
+          if-no-files-found: error
+      - if: failure()
+        run: docker compose -f compose.integration.yml logs --no-color --tail=80 elasticsearch
+      - if: always()
+        run: docker compose -f compose.integration.yml down -v

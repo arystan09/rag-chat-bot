@@ -25,6 +25,10 @@ docker compose -f compose.integration.yml down -v
 
 The test uses fresh PostgreSQL 17 and Elasticsearch 8 services on loopback. It runs the migrations and checks upload, persisted ownership and chunks, hybrid retrieval, citation and byte-for-byte download. It also checks the empty index. Only the embedding and answer adapters are replaced; this is not a model-quality benchmark.
 
+## Retrieval benchmark
+
+On 16 fixed synthetic queries against real Elasticsearch, Recall@5 was 0.625 for BM25 and 1.000 for hybrid with local MiniLM embeddings. Both ranked all six exact identifiers first; the gain came from paraphrases without shared keywords. [Results and reproduction steps](scripts/retrieval_benchmark.md).
+
 ## Run locally
 
 Requires Docker Compose and an OpenAI API key for embeddings and answer generation.
