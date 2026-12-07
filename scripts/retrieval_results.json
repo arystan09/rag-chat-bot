@@ -1,0 +1,576 @@
+{
+  "bm25_candidates": 10,
+  "corpus_sha256": "8c501cfda020bd185998d11ca6afb6cdd51cac0fea0732668485d61c00cfe9ea",
+  "documents": 24,
+  "elasticsearch": "8.13.4",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "knn_candidates": 10,
+  "knn_num_candidates": 50,
+  "metrics": {
+    "all": {
+      "bm25": {
+        "recall_at_5": 0.625,
+        "reciprocal_rank_at_5": 0.625
+      },
+      "hybrid": {
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 0.96875
+      },
+      "queries": 16
+    },
+    "exact": {
+      "bm25": {
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0
+      },
+      "hybrid": {
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0
+      },
+      "queries": 6
+    },
+    "mixed": {
+      "bm25": {
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0
+      },
+      "hybrid": {
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0
+      },
+      "queries": 4
+    },
+    "paraphrase": {
+      "bm25": {
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0
+      },
+      "hybrid": {
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 0.916667
+      },
+      "queries": 6
+    }
+  },
+  "model_sha256": {
+    "model_quint8_avx2.onnx": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21",
+    "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+  },
+  "queries": [
+    {
+      "bm25": {
+        "ranks": {
+          "power-adapter-v2": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "power-adapter-v2",
+          "power-adapter-v3",
+          "power-cable"
+        ]
+      },
+      "group": "exact",
+      "hybrid": {
+        "ranks": {
+          "power-adapter-v2": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "power-adapter-v2",
+          "power-adapter-v3",
+          "power-cable",
+          "fob-old-policy",
+          "fob-replacement"
+        ]
+      },
+      "id": "id-adapter-v2",
+      "relevant": [
+        "power-adapter-v2"
+      ],
+      "text": "PA-042 v2"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "power-adapter-v3": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "power-adapter-v3",
+          "power-cable",
+          "power-adapter-v2"
+        ]
+      },
+      "group": "exact",
+      "hybrid": {
+        "ranks": {
+          "power-adapter-v3": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "power-adapter-v3",
+          "power-cable",
+          "power-adapter-v2",
+          "fob-old-policy",
+          "fob-replacement"
+        ]
+      },
+      "id": "id-adapter-v3",
+      "relevant": [
+        "power-adapter-v3"
+      ],
+      "text": "PA-042 v3"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "power-cable": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "power-cable",
+          "power-adapter-v3",
+          "power-adapter-v2"
+        ]
+      },
+      "group": "exact",
+      "hybrid": {
+        "ranks": {
+          "power-cable": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "power-cable",
+          "power-adapter-v3",
+          "fob-old-policy"
+        ]
+      },
+      "id": "id-cable",
+      "relevant": [
+        "power-cable"
+      ],
+      "text": "PC-042 v3"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "fob-replacement": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "fob-replacement",
+          "fob-old-policy",
+          "guest-pass"
+        ]
+      },
+      "group": "exact",
+      "hybrid": {
+        "ranks": {
+          "fob-replacement": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "fob-replacement",
+          "fob-old-policy",
+          "guest-pass",
+          "power-adapter-v3",
+          "power-cable"
+        ]
+      },
+      "id": "id-fob",
+      "relevant": [
+        "fob-replacement"
+      ],
+      "text": "AC-17 rev 4"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "storage-retention": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "storage-retention",
+          "storage-restore"
+        ]
+      },
+      "group": "exact",
+      "hybrid": {
+        "ranks": {
+          "storage-retention": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "storage-retention",
+          "storage-restore",
+          "fob-old-policy",
+          "fob-replacement",
+          "guest-pass"
+        ]
+      },
+      "id": "id-retention",
+      "relevant": [
+        "storage-retention"
+      ],
+      "text": "RT-09"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "storage-restore": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "storage-restore",
+          "storage-retention"
+        ]
+      },
+      "group": "exact",
+      "hybrid": {
+        "ranks": {
+          "storage-restore": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "storage-restore",
+          "fob-old-policy",
+          "fob-replacement",
+          "storage-retention",
+          "guest-pass"
+        ]
+      },
+      "id": "id-restore",
+      "relevant": [
+        "storage-restore"
+      ],
+      "text": "RT-10"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "bike-workshop": null
+        },
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0,
+        "top_5": []
+      },
+      "group": "paraphrase",
+      "hybrid": {
+        "ranks": {
+          "bike-workshop": 2
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 0.5,
+        "top_5": [
+          "shoe-repair",
+          "bike-workshop",
+          "bike-rental",
+          "accessibility"
+        ]
+      },
+      "id": "para-bike",
+      "relevant": [
+        "bike-workshop"
+      ],
+      "text": "mend bike flats"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "guest-network": null
+        },
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0,
+        "top_5": []
+      },
+      "group": "paraphrase",
+      "hybrid": {
+        "ranks": {
+          "guest-network": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "guest-network",
+          "network-outage",
+          "lift"
+        ]
+      },
+      "id": "para-guest",
+      "relevant": [
+        "guest-network"
+      ],
+      "text": "wifi for outsiders"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "health-desk": null
+        },
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0,
+        "top_5": [
+          "accessibility"
+        ]
+      },
+      "group": "paraphrase",
+      "hybrid": {
+        "ranks": {
+          "health-desk": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "health-desk",
+          "accessibility"
+        ]
+      },
+      "id": "para-health",
+      "relevant": [
+        "health-desk"
+      ],
+      "text": "free medical consultations"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "accessibility": null
+        },
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0,
+        "top_5": [
+          "first-aid"
+        ]
+      },
+      "group": "paraphrase",
+      "hybrid": {
+        "ranks": {
+          "accessibility": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "accessibility",
+          "first-aid",
+          "lift",
+          "guest-pass"
+        ]
+      },
+      "id": "para-access",
+      "relevant": [
+        "accessibility"
+      ],
+      "text": "stairs alternative for mobility aid users"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "lift": null
+        },
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0,
+        "top_5": [
+          "equipment-lockers"
+        ]
+      },
+      "group": "paraphrase",
+      "hybrid": {
+        "ranks": {
+          "lift": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "lift",
+          "equipment-lockers",
+          "accessibility",
+          "bike-pump"
+        ]
+      },
+      "id": "para-elevator",
+      "relevant": [
+        "lift"
+      ],
+      "text": "lift beside front counter"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "campus-shuttle": null
+        },
+        "recall_at_5": 0.0,
+        "reciprocal_rank_at_5": 0.0,
+        "top_5": []
+      },
+      "group": "paraphrase",
+      "hybrid": {
+        "ranks": {
+          "campus-shuttle": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "campus-shuttle",
+          "parking",
+          "bike-pump",
+          "library-desk"
+        ]
+      },
+      "id": "para-shuttle",
+      "relevant": [
+        "campus-shuttle"
+      ],
+      "text": "night bus pickup schedule"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "guest-network": 2,
+          "student-network": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "student-network",
+          "guest-network",
+          "shoe-repair",
+          "lift",
+          "bike-rental"
+        ]
+      },
+      "group": "mixed",
+      "hybrid": {
+        "ranks": {
+          "guest-network": 1,
+          "student-network": 2
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "guest-network",
+          "student-network",
+          "bike-rental",
+          "lift"
+        ]
+      },
+      "id": "mixed-network",
+      "relevant": [
+        "guest-network",
+        "student-network"
+      ],
+      "text": "wireless setup for guests and students"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "storage-restore": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "storage-restore",
+          "storage-retention"
+        ]
+      },
+      "group": "mixed",
+      "hybrid": {
+        "ranks": {
+          "storage-restore": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "storage-restore",
+          "storage-retention",
+          "equipment-lockers"
+        ]
+      },
+      "id": "mixed-storage",
+      "relevant": [
+        "storage-restore"
+      ],
+      "text": "restore deleted project files"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "library-calculators": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "library-calculators",
+          "bike-rental",
+          "accessibility",
+          "first-aid",
+          "network-outage"
+        ]
+      },
+      "group": "mixed",
+      "hybrid": {
+        "ranks": {
+          "library-calculators": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "library-calculators",
+          "bike-rental",
+          "bike-pump"
+        ]
+      },
+      "id": "mixed-library",
+      "relevant": [
+        "library-calculators"
+      ],
+      "text": "where to borrow calculators"
+    },
+    {
+      "bm25": {
+        "ranks": {
+          "power-adapter-v2": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "power-adapter-v2",
+          "power-adapter-v3",
+          "student-network",
+          "health-desk"
+        ]
+      },
+      "group": "mixed",
+      "hybrid": {
+        "ranks": {
+          "power-adapter-v2": 1
+        },
+        "recall_at_5": 1.0,
+        "reciprocal_rank_at_5": 1.0,
+        "top_5": [
+          "power-adapter-v2",
+          "power-adapter-v3",
+          "power-cable"
+        ]
+      },
+      "id": "mixed-power",
+      "relevant": [
+        "power-adapter-v2"
+      ],
+      "text": "45 watt adapter with folding plug"
+    }
+  ],
+  "top_k": 5
+}
