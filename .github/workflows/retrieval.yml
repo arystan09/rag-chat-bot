@@ -33,6 +33,7 @@ jobs:
           cache: pip
           cache-dependency-path: scripts/retrieval_requirements.txt
       - run: python -m pip install -r scripts/retrieval_requirements.txt
+      - run: python -m unittest scripts.retrieval_scifact_test
       - run: sh scripts/retrieval_model.sh /tmp/rag-retrieval-model
       - run: docker compose -f compose.integration.yml up -d --wait --wait-timeout 180 elasticsearch
       - name: Run twice on fresh indices
