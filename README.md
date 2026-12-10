@@ -29,6 +29,8 @@ The test uses fresh PostgreSQL 17 and Elasticsearch 8 services on loopback. It r
 
 On 16 fixed synthetic queries against real Elasticsearch, Recall@5 was 0.625 for BM25 and 1.000 for hybrid with local MiniLM embeddings. Both ranked all six exact identifiers first; the gain came from paraphrases without shared keywords. [Results and reproduction steps](scripts/retrieval_benchmark.md).
 
+On BEIR SciFact (300 test queries, 5,183 abstracts), Recall@5 was 0.724 for BM25 and 0.756 for hybrid; nDCG@10 was 0.661 and 0.680. See the [independent benchmark](scripts/retrieval_scifact.md) for per-query regressions and retrieval-only latency.
+
 ## Run locally
 
 Requires Docker Compose and an OpenAI API key for embeddings and answer generation.
