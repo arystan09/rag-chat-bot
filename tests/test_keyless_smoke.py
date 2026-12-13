@@ -51,10 +51,7 @@ class ApiSmokeTest(unittest.TestCase):
 
         with TemporaryDirectory() as directory:
             storage = str(Path(directory) / "uploads")
-            with patch.object(settings.storage, "upload_dir", storage):
-                from app import main
-
-            self.assertTrue(Path(storage).is_dir())
+            from app import main
             from app.api import chat, files
             from app.db.models import Document
 
@@ -124,6 +121,7 @@ class ApiSmokeTest(unittest.TestCase):
                     patch.object(chat, "call_llm", side_effect=generate),
                     TestClient(main.create_app()) as client,
                 ):
+                    self.assertTrue(Path(storage).is_dir())
                     self.assertEqual(client.get("/health").status_code, 200)
                     upload = client.post(
                         "/api/v1/files/upload",
