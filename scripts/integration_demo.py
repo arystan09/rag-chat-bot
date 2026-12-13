@@ -75,7 +75,7 @@ def run(storage):
     from app.ingestion import embeddings
     from app.main import create_app
     from app.vector.elasticsearch import search
-    from app.vector.elasticsearch.client import get_es
+    from app.vector.elasticsearch.client import close_es, get_es
 
     es = get_es()
     try:
@@ -104,6 +104,8 @@ def run(storage):
                          side_effect=observe_results(search.perform_knn_search, knn_hits)) as knn,
             patch.object(search, "perform_bm25_search",
                          side_effect=observe_results(search.perform_bm25_search, bm25_hits)) as bm25,
+            patch.object(es, "ping", side_effect=AssertionError("Unexpected preflight ping")) as ping,
+            patch.object(es, "close", wraps=es.close) as close,
             TestClient(create_app()) as client,
         ):
             require(es.count(index=INDEX)["count"] == 0, "Startup index is not empty")
@@ -175,6 +177,10 @@ def run(storage):
             download.raise_for_status()
             require(download.content == originals[FILENAME], "Download bytes differ from upload")
 
+            require(get_es() is es, "HTTP flow replaced the shared Elasticsearch client")
+            ping.assert_not_called()
+
+        close.assert_called_once_with()
         return {
             "postgresql_documents": len(ids),
             "elasticsearch_version": version,
@@ -185,7 +191,7 @@ def run(storage):
             "model_calls": "Deterministic local test doubles; no OpenAI or Telegram",
         }
     finally:
-        es.close()
+        close_es()
         engine.dispose()
 
 
