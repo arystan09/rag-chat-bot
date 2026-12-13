@@ -9,7 +9,7 @@ from loguru import logger
 from app.core.settings import settings
 from app.api import health, files, chat
 from app.db.init_db import check_db_connection
-from app.vector.elasticsearch.client import check_es_connection
+from app.vector.elasticsearch.client import check_es_connection, close_es
 from app.vector.elasticsearch.indexes import ensure_index
 from app.bot.bot import start_bot, stop_bot
 
@@ -83,7 +83,10 @@ def create_app() -> FastAPI:
     async def shutdown_event():
         """Application shutdown event."""
         logger.info("Stopping Telegram bot...")
-        await stop_bot()
+        try:
+            await stop_bot()
+        finally:
+            close_es()
         logger.info("Application shutdown")
     
     return app
