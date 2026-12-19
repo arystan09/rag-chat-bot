@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from alembic import command
 from alembic.config import Config
+from elasticsearch.exceptions import ConnectionError
 from fastapi.testclient import TestClient
 from sqlalchemy import inspect, select, text
 
@@ -177,6 +178,22 @@ def run(storage):
             download.raise_for_status()
             require(download.content == originals[FILENAME], "Download bytes differ from upload")
 
+            with patch.object(embeddings, "embed_text", return_value=[]):
+                fallback = ask()
+                require(fallback["answer"] == SOURCE, "Keyword fallback lost the answer")
+                require(fallback["retrieved_chunks"][0]["url"] == citation["url"]
+                        and fallback["citations"][0]["url"] == citation["url"],
+                        "Keyword fallback lost the indexed source URL")
+
+            answers_before_failure = answer.call_count
+            with patch.object(es, "search", side_effect=ConnectionError("simulated outage")):
+                unavailable = client.post(
+                    "/api/v1/chat/query", json={"user_id": user_id, "question": QUESTION},
+                )
+                require(unavailable.status_code == 503, "Search outage returned a false empty result")
+            require(answer.call_count == answers_before_failure, "Search outage reached answer generation")
+            require(ask()["answer"] == SOURCE, "Search did not recover after the simulated outage")
+
             require(get_es() is es, "HTTP flow replaced the shared Elasticsearch client")
             ping.assert_not_called()
 
@@ -187,6 +204,8 @@ def run(storage):
             "elasticsearch_chunks": len(ids),
             "empty_index_without_sources": True,
             "hybrid_search_citation": FILENAME,
+            "keyword_fallback_preserves_source": True,
+            "simulated_search_outage_returns_503_and_recovers": True,
             "downloaded_source_matches_upload": True,
             "model_calls": "Deterministic local test doubles; no OpenAI or Telegram",
         }
