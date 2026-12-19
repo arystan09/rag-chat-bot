@@ -1,4 +1,5 @@
 """FastAPI router for RAG chat endpoints."""
+import json
 import time
 import uuid
 from typing import List
@@ -51,6 +52,14 @@ def get_conversation_history(db: Session, conversation_id: str, user_id: int, li
         return []
 
 
+class GenerationUnavailable(RuntimeError):
+    """The model provider could not complete the request."""
+
+
+class InvalidGeneration(RuntimeError):
+    """The provider returned no complete, usable answer."""
+
+
 def call_llm(context_gists: List[str], full_context: str, question: str, conversation_history: List[dict] = None) -> tuple[str, int, int]:
     """
     Call LLM with dual context (gists + full chunks) and conversation history.
@@ -65,12 +74,11 @@ def call_llm(context_gists: List[str], full_context: str, question: str, convers
         Tuple of (answer_text, token_in, token_out)
     """
     try:
-        from openai import OpenAI
-        import json as _json
+        from openai import OpenAI, OpenAIError
         
         if not settings.ai.openai_api_key:
             logger.warning("OpenAI API key not configured")
-            return "⚠️ OpenAI временно недоступен. Попробуйте позже.", 0, 0
+            raise GenerationUnavailable("Missing provider configuration")
         
         logger.info(f"Calling LLM with model: {settings.ai.llm_model}")
         logger.info(f"LLM input: gists={len(context_gists)}, full_chunks_chars={len(full_context)}")
@@ -143,57 +151,45 @@ def call_llm(context_gists: List[str], full_context: str, question: str, convers
             frequency_penalty=0.2,
         )
         
-        raw = response.choices[0].message.content or ""
-        token_in = response.usage.prompt_tokens
-        token_out = response.usage.completion_tokens
-        
-        logger.info(f"LLM response received: {len(raw)} characters, tokens: {token_in} in, {token_out} out")
-
-        # Robust JSON parsing with cleanup and fallback
-        fallback_json = {
-            "one_line_topics": "Нет данных",
-            "answer": "Нет данных",
-            "steps": [],
-            "citations": [],
-            "clarifying_question": None,
-            "confidence": "low"
-        }
-        parsed = None
-        try:
-            parsed = _json.loads(raw)
-        except Exception:
-            try:
-                start = raw.find('{')
-                end = raw.rfind('}')
-                if start != -1 and end != -1 and end > start:
-                    cleaned = raw[start:end+1]
-                    parsed = _json.loads(cleaned)
-            except Exception:
-                parsed = None
-        if not isinstance(parsed, dict):
-            parsed = fallback_json
-        # Ensure minimal fields
-        for key in fallback_json.keys():
-            if key not in parsed:
-                parsed[key] = fallback_json[key]
-        final_answer = parsed.get("answer") or fallback_json["answer"]
-        if not final_answer or not str(final_answer).strip():
-            final_answer = fallback_json["answer"]
-        
-        return final_answer, token_in, token_out
-        
-    except ImportError:
+    except ImportError as exc:
         logger.warning("OpenAI library not installed")
-        return "⚠️ OpenAI временно недоступен. Попробуйте позже.", 0, 0
-    except Exception as e:
-        logger.error(f"LLM call failed: {e}")
-        return "⚠️ Ошибка при обращении к ИИ. Попробуйте позже.", 0, 0
+        raise GenerationUnavailable("Missing provider library") from exc
+    except OpenAIError as exc:
+        logger.warning("LLM request failed: {}", type(exc).__name__)
+        raise GenerationUnavailable("Provider request failed") from exc
+
+    if not response.choices or response.choices[0].finish_reason != "stop":
+        raise InvalidGeneration("Provider returned no complete answer")
+    raw = response.choices[0].message.content
+    if not isinstance(raw, str):
+        raise InvalidGeneration("Provider output is not text")
+
+    # Accept JSON wrapped in a Markdown code fence, but never substitute
+    # "no data" for an unusable model response.
+    raw = raw.strip()
+    if raw.startswith("```") and raw.endswith("```"):
+        opening, separator, body = raw.partition("\n")
+        if separator and opening.lower() in ("```json", "```"):
+            raw = body[:-3].strip()
+    try:
+        parsed = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise InvalidGeneration("Provider output is not JSON") from exc
+
+    answer = parsed.get("answer") if isinstance(parsed, dict) else None
+    if not isinstance(answer, str) or not answer.strip():
+        raise InvalidGeneration("Provider output has no non-empty answer")
+    usage = response.usage
+    return answer, usage.prompt_tokens if usage else 0, usage.completion_tokens if usage else 0
 
 
 @router.post(
     "/query",
     response_model=QueryResponse,
-    responses={503: {"description": "Document search temporarily unavailable"}},
+    responses={
+        502: {"description": "Answer provider returned an unusable response"},
+        503: {"description": "Document search or answer generation temporarily unavailable"},
+    },
 )
 async def chat_query(request: QueryRequest):
     """
@@ -327,8 +323,6 @@ async def chat_query(request: QueryRequest):
         # Call LLM with conversation history
         logger.info("Calling LLM for answer generation")
         answer, token_in, token_out = call_llm(context_gists, full_context, request.question, conversation_history)
-        if not answer or not answer.strip():
-            answer = "Нет данных"
         
         # Calculate latency
         latency_ms = int((time.time() - start_time) * 1000)
@@ -408,6 +402,17 @@ async def chat_query(request: QueryRequest):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Document search temporarily unavailable",
+        ) from exc
+    except GenerationUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Answer generation temporarily unavailable",
+        ) from exc
+    except InvalidGeneration as exc:
+        logger.warning("LLM output rejected: {}", str(exc))
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Answer provider returned an unusable response",
         ) from exc
     except Exception as e:
         logger.error(f"Chat query failed: {e}")
