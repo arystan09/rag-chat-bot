@@ -18,49 +18,34 @@ BOOST_FOR_DOMAIN_TERMS: float = 2.0
 BOOST_FOR_OTHER_TERMS: float = 1.0
 
 
+class SearchUnavailable(RuntimeError):
+    """Retrieval failed rather than returning a valid empty result."""
+
+
 def hybrid_search(question: str, k: int = 3) -> List[Dict[str, Any]]:
-    """
-    Perform hybrid search combining kNN (semantic) and BM25 (keyword) search.
-    
-    Args:
-        question: Search query
-        k: Number of results to return
-        
-    Returns:
-        List of documents with metadata including doc_id, filename, snippet, score
-    """
-    logger.info(f"Starting hybrid search for query: '{question}' (k={k})")
-    
-    try:
-        # Generate embedding for the question
-        from app.ingestion.embeddings import embed_text
-        question_embedding = embed_text(question)
-        
-        if not question_embedding:
-            logger.error("Failed to generate embedding for question")
-            return bm25_search_fallback(question, k)
-        
-        logger.info(f"Generated embedding with {len(question_embedding)} dimensions")
-        
-        # Perform both searches
-        knn_results = perform_knn_search(question_embedding, k * 2)  # Get more candidates
-        bm25_results = perform_bm25_search(question, k * 2)
-        
-        logger.info(f"kNN found {len(knn_results)} results, BM25 found {len(bm25_results)} results")
-        
-        # Combine and score results
-        combined_results = combine_search_results(knn_results, bm25_results, k)
-        
-        logger.info(f"Hybrid search returning {len(combined_results)} results")
-        
-        # Format results for API
-        formatted_results = format_search_results(combined_results)
-        
-        return formatted_results
-        
-    except Exception as e:
-        logger.error(f"Hybrid search failed: {e}")
+    """Combine kNN and BM25, using a surviving search path if it has hits."""
+    from app.ingestion.embeddings import embed_text
+
+    question_embedding = embed_text(question)
+    if not question_embedding:
         return bm25_search_fallback(question, k)
+
+    try:
+        knn_results = perform_knn_search(question_embedding, k * 2)
+    except SearchUnavailable:
+        results = bm25_search_fallback(question, k)
+        if not results:
+            raise
+        return results
+
+    try:
+        bm25_results = perform_bm25_search(question, k * 2)
+    except SearchUnavailable:
+        if not knn_results:
+            raise
+        return _format_single_path(knn_results[:k], "knn_score")
+
+    return format_search_results(combine_search_results(knn_results, bm25_results, k))
 
 
 def perform_knn_search(query_embedding: List[float], k: int = 10) -> List[Dict[str, Any]]:
@@ -111,9 +96,9 @@ def perform_knn_search(query_embedding: List[float], k: int = 10) -> List[Dict[s
         logger.info(f"kNN search completed: {len(results)} results")
         return results
         
-    except Exception as e:
-        logger.warning(f"kNN search failed: {e}")
-        return []
+    except Exception as exc:
+        logger.warning("kNN search failed: {}", type(exc).__name__)
+        raise SearchUnavailable("kNN search failed") from exc
 
 
 def _expand_query_terms(question: str) -> List[Tuple[str, float]]:
@@ -235,9 +220,9 @@ def perform_bm25_search(question: str, k: int = 10) -> List[Dict[str, Any]]:
         logger.info(f"BM25 search completed: {len(results)} results")
         return results
         
-    except Exception as e:
-        logger.warning(f"BM25 search failed: {e}")
-        return []
+    except Exception as exc:
+        logger.warning("BM25 search failed: {}", type(exc).__name__)
+        raise SearchUnavailable("BM25 search failed") from exc
 
 
 def combine_search_results(knn_results: List[Dict[str, Any]], 
@@ -375,45 +360,13 @@ def format_search_results(results: List[Dict[str, Any]]) -> List[Dict[str, Any]]
     return formatted
 
 
+def _format_single_path(results: List[Dict[str, Any]], score_field: str) -> List[Dict[str, Any]]:
+    return format_search_results([{**result, "final_score": result[score_field]} for result in results])
+
+
 def bm25_search_fallback(question: str, k: int) -> List[Dict[str, Any]]:
-    """
-    Fallback to BM25 search when kNN is unavailable.
-    
-    Args:
-        question: Search query
-        k: Number of results to return
-        
-    Returns:
-        BM25 search results formatted for API
-    """
-    logger.info(f"Using BM25 fallback for query: '{question}'")
-    
-    try:
-        results = perform_bm25_search(question, k)
-        
-        # Format results for API
-        formatted_results = []
-        for result in results:
-            formatted_result = {
-                'doc_id': result['doc_id'],
-                'filename': result['filename'],
-                'snippet': result['text'][:300] + '...' if len(result['text']) > 300 else result['text'],
-                'score': result['bm25_score'],
-                'chunk_id': result['chunk_id'],
-                'text': result['text'],
-                'has_image': result['has_image'],
-                'image_urls': result['image_urls'],
-                'knn_score': 0.0,
-                'bm25_score': result['bm25_score']
-            }
-            formatted_results.append(formatted_result)
-        
-        logger.info(f"BM25 fallback returning {len(formatted_results)} results")
-        return formatted_results
-        
-    except Exception as e:
-        logger.error(f"BM25 fallback failed: {e}")
-        return []
+    """Use keyword retrieval when embeddings or kNN are unavailable."""
+    return _format_single_path(perform_bm25_search(question, k), "bm25_score")
 
 
 def simple_search(question: str, k: int = 3) -> List[Dict[str, Any]]:
