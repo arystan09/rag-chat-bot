@@ -46,4 +46,4 @@ curl -fsS http://localhost:8000/health
 
 Open [Swagger UI](http://localhost:8000/docs) to try the upload and query endpoints. For Telegram, configure `TELEGRAM_BOT_TOKEN` and replace the example admin IDs in `.env` with your own before starting the bot.
 
-This Compose setup is for local development. Run it on a trusted network and use sample documents; model requests can include retrieved document text. The health endpoint checks that the API is up, not that retrieval or generation works end to end.
+This Compose setup is for local development. Run it on a trusted network and use sample documents; model requests can include retrieved document text. The health endpoint checks that the API is up, not that retrieval or generation works end to end. The query endpoint returns HTTP 503 when search fails and no fallback can provide results, rather than reporting that the documents contain no answer.

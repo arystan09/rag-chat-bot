@@ -7,7 +7,7 @@ from loguru import logger
 from sqlalchemy.orm import Session
 
 from app.api.schemas import QueryRequest, QueryResponse, RetrievedChunk, Citation, ErrorResponse
-from app.vector.elasticsearch.search import hybrid_search
+from app.vector.elasticsearch.search import SearchUnavailable, hybrid_search
 from app.db.session import SessionLocal
 from app.db.models import QueryLog
 from app.core.settings import settings
@@ -190,7 +190,11 @@ def call_llm(context_gists: List[str], full_context: str, question: str, convers
         return "⚠️ Ошибка при обращении к ИИ. Попробуйте позже.", 0, 0
 
 
-@router.post("/query", response_model=QueryResponse)
+@router.post(
+    "/query",
+    response_model=QueryResponse,
+    responses={503: {"description": "Document search temporarily unavailable"}},
+)
 async def chat_query(request: QueryRequest):
     """
     Process RAG chat query with optional conversation history.
@@ -400,6 +404,11 @@ async def chat_query(request: QueryRequest):
             conversation_id=conversation_id
         )
         
+    except SearchUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Document search temporarily unavailable",
+        ) from exc
     except Exception as e:
         logger.error(f"Chat query failed: {e}")
         
