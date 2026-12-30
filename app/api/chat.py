@@ -191,7 +191,7 @@ def call_llm(context_gists: List[str], full_context: str, question: str, convers
         503: {"description": "Document search or answer generation temporarily unavailable"},
     },
 )
-async def chat_query(request: QueryRequest):
+def chat_query(request: QueryRequest):
     """
     Process RAG chat query with optional conversation history.
     
@@ -201,6 +201,8 @@ async def chat_query(request: QueryRequest):
     Returns:
         AI-generated answer with retrieved chunks and metadata
     """
+    # FastAPI runs sync routes in its thread pool so blocking search, database
+    # and model clients do not stall unrelated requests on the event loop.
     start_time = time.time()
     
     try:
@@ -433,7 +435,7 @@ async def chat_query(request: QueryRequest):
 
 
 @router.get("/health/openai")
-async def health_check_openai():
+def health_check_openai():
     """
     Health check for OpenAI API.
     
